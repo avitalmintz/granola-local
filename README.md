@@ -1,11 +1,19 @@
 # Granola Local
 
-AI meeting notes that run 100% on your Mac. No bot joins your call, no audio
-or text ever leaves your machine, no account, no subscription.
+A free, open-source, local reimplementation of [Granola](https://www.granola.ai/)
+inspired by how it works. AI meeting notes that run 100% on your Mac: no bot
+joins your call, no audio or text ever leaves your machine, no account, no
+subscription.
 
 You take rough notes during a meeting. Granola Local records and transcribes
 the conversation in the background, then rewrites your rough notes into clean,
 structured meeting notes with decisions, action items, and quotes.
+
+> **Inspired by Granola.** This is an independent, from-scratch project built so
+> the workflow can be used for free and fully offline. It is not affiliated with
+> or endorsed by Granola, and it uses none of Granola's code. Where Granola runs
+> in the cloud, this runs entirely on your own machine using local open-source
+> models (Whisper for transcription, an optional local LLM for note writing).
 
 ---
 
