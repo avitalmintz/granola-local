@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "granola-local"
+version = "0.1.0"
+description = "Local, privacy-first AI meeting notes for macOS (Granola's core rebuilt to run 100% on-device)"
+requires-python = ">=3.10"
+dependencies = [
+    "faster-whisper>=1.0",
+    "sounddevice>=0.4",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+mac = [
+    "rumps>=0.4",
+]
+dev = [
+    "pytest>=7",
+]
+
+[project.scripts]
+granola-local = "granola_local.cli:main"
+
+[tool.setuptools]
+packages = ["granola_local"]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: runs real audio through the Whisper model (slower, needs the model available)",
+]
