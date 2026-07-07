@@ -16,9 +16,9 @@ from .enhance import enhance
 from .notes import parse_notes_file
 from .session import MeetingSession
 
-IDLE = "🥣"
-RECORDING = "🔴"
-BUSY = "✍️"
+IDLE = "GL"
+RECORDING = "GL REC"
+BUSY = "GL ..."
 
 
 def run() -> None:

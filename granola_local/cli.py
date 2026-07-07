@@ -30,7 +30,7 @@ def cmd_start(args) -> int:  # noqa: ANN001
 
     def live(entry) -> None:  # noqa: ANN001
         if args.verbose:
-            print(f"\r  ⏺ {entry['speaker']}: {entry['text']}", file=sys.stderr)
+            print(f"\r  [live] {entry['speaker']}: {entry['text']}", file=sys.stderr)
 
     session = MeetingSession(cfg, on_entry=live)
     print(f"Granola Local {__version__} — meeting started (model: {cfg.get('model')})")
@@ -39,19 +39,19 @@ def cmd_start(args) -> int:  # noqa: ANN001
     session.start()
     try:
         while True:
-            line = input("📝 ")
+            line = input("> ")
             if line.strip() == "/end":
                 break
             notepad.add(line, time.monotonic() - t_start)
     except (EOFError, KeyboardInterrupt):
         pass
 
-    print("\n⏹  Finishing transcription…")
+    print("\nFinishing transcription...")
     timeline = session.stop()
     path = store.new_meeting_dir()
     enhanced, tier = enhance(notepad.notes, timeline, cfg)
     store.save_meeting(path, timeline, notepad.notes, enhanced)
-    print(f"✅ Meeting saved to {path} (enhanced via {tier})")
+    print(f"Meeting saved to {path} (enhanced via {tier})")
     print(f"   {len(timeline)} transcript segments, {len(notepad.notes)} notes.")
     return 0
 
@@ -65,7 +65,7 @@ def cmd_enhance(args) -> int:  # noqa: ANN001
         raise SystemExit(f"{path} has no transcript.")
     enhanced, tier = enhance(notes, timeline, cfg)
     (path / "enhanced.md").write_text(enhanced + "\n")
-    print(f"✅ Enhanced ({tier}) -> {path / 'enhanced.md'}\n")
+    print(f"Enhanced ({tier}) -> {path / 'enhanced.md'}\n")
     print(enhanced)
     return 0
 
@@ -76,7 +76,7 @@ def cmd_list(_args) -> int:  # noqa: ANN001
         print("No meetings recorded yet.")
         return 0
     for path in meetings:
-        enhanced = "✨" if (path / "enhanced.md").exists() else "  "
+        enhanced = "*" if (path / "enhanced.md").exists() else " "
         print(f"{enhanced} {path.name}")
     return 0
 
@@ -122,7 +122,7 @@ def cmd_from_files(args) -> int:  # noqa: ANN001
     enhanced, tier = enhance(notes, timeline, cfg)
     path = store.new_meeting_dir()
     store.save_meeting(path, timeline, notes, enhanced)
-    print(f"✅ Meeting saved to {path} (enhanced via {tier})\n")
+    print(f"Meeting saved to {path} (enhanced via {tier})\n")
     print(enhanced)
     return 0
 
@@ -161,10 +161,10 @@ def cmd_doctor(_args) -> int:  # noqa: ANN001
         nonlocal ok
         try:
             detail = fn()
-            print(f"  ✅ {label}" + (f" — {detail}" if detail else ""))
+            print(f"  [ok]   {label}" + (f" — {detail}" if detail else ""))
         except Exception as exc:
             ok = False
-            print(f"  ❌ {label} — {exc}")
+            print(f"  [FAIL] {label} — {exc}")
 
     print(f"Granola Local {__version__} doctor\n")
     print(f"  config: {config_path()}")

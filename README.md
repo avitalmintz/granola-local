@@ -1,4 +1,4 @@
-# Granola Local 
+# Granola Local
 
 **Local, privacy-first AI meeting notes for macOS.** A rebuild of
 [Granola](https://www.granola.ai/)'s core experience that runs **100% on your
@@ -51,7 +51,7 @@ granola-local init-config
 brew install ollama && ollama pull llama3.2:3b
 
 granola-local doctor   # health check (downloads the Whisper model on first run)
-granola-local run      # menu bar app  🥣 → 🔴 → ✍️
+granola-local run      # menu bar app (GL → GL REC → GL ...)
 ```
 
 Without BlackHole it still works — you get your side of the conversation plus
