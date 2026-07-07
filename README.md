@@ -1,96 +1,199 @@
 # Granola Local
 
-**Local, privacy-first AI meeting notes for macOS.** A rebuild of
-[Granola](https://www.granola.ai/)'s core experience that runs **100% on your
-Mac** — no meeting bot, no cloud, no account, and no audio ever leaving the
-machine.
+AI meeting notes that run 100% on your Mac. No bot joins your call, no audio
+or text ever leaves your machine, no account, no subscription.
 
-You take rough notes during the meeting; Granola Local quietly transcribes both
-sides of the call in the background, then merges your bullets with the
-transcript into polished, structured notes.
+You take rough notes during a meeting. Granola Local records and transcribes
+the conversation in the background, then rewrites your rough notes into clean,
+structured meeting notes with decisions, action items, and quotes.
 
-## How it works
+---
 
-- **No bot joins your call.** Your mic is one audio source ("Me"); a loopback
-  device captures what you hear ("Them"). That topology *is* the speaker
-  diarization — no ML needed to know who said what.
-- **Real-time local transcription** with
-  [faster-whisper](https://github.com/SYSTRAN/faster-whisper): audio is chunked
-  every ~15 s (cut at the quietest instant so words survive), transcribed
-  immediately, and **discarded** — like Granola, only text is kept.
-- **The live notepad.** During the meeting you jot skeleton bullets
-  ("dashboard perf issue", "pricing pushback"). That's it.
-- **Enhance.** Afterwards, your bullets become the backbone of full notes —
-  expanded with context from the transcript, plus decisions, action items, and
-  key quotes. Two tiers:
-  - **Local LLM** via [Ollama](https://ollama.com) (e.g. `llama3.2:3b`) — best prose.
-  - **Deterministic fallback** — no LLM at all: bullets matched to transcript
-    segments by word overlap, decisions/actions surfaced by phrase heuristics.
-    Same structure, works on a desert island.
-- **Meeting history** in `~/GranolaLocal/meetings/<stamp>/` as plain
-  `transcript.jsonl` / `notes.md` / `enhanced.md` — your data, greppable forever.
+## What you need
 
-## MacBook setup
+- A Mac (Apple Silicon or Intel)
+- Python 3.10 or newer (check with `python3 --version`; if it says 3.9.x, run
+  `brew install python@3.12` first and use `python3.12` wherever this guide
+  says `python3`)
+- 10 minutes for setup
+
+## Step 1 — Install
+
+Open Terminal and paste these commands one block at a time:
 
 ```bash
-# Requires Python 3.10+ (Apple's /usr/bin/python3 is often 3.9 — brew install python@3.12)
 git clone https://github.com/avitalmintz/granola-local.git
 cd granola-local
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -e ".[mac]"
-
-# Capture the OTHER side of calls too (one-time):
-brew install blackhole-2ch
-# then in Audio MIDI Setup: create a Multi-Output Device (speakers + BlackHole)
-# and select it as your Mac's output during meetings. Add to config:
-granola-local init-config
-#   "sources": {"Me": null, "Them": "BlackHole 2ch"}
-
-# Optional but recommended — local LLM for the best note quality:
-brew install ollama && ollama pull llama3.2:3b
-
-granola-local doctor   # health check (downloads the Whisper model on first run)
-granola-local run      # menu bar app (GL → GL REC → GL ...)
 ```
 
-Without BlackHole it still works — you get your side of the conversation plus
-your notes (great for in-person meetings where one mic hears everyone).
-
-## Terminal workflow (no menu bar needed)
+Now check that everything works:
 
 ```bash
-granola-local start          # recording begins; type bullets, Enter after each
-# ... meeting happens ...
-# Ctrl+D to finish → transcribes, enhances, saves
-granola-local show           # print the enhanced notes
-granola-local list           # all meetings
-granola-local enhance last   # re-run enhancement (e.g. after starting Ollama)
+granola-local doctor
 ```
 
-Or replay any recording: `granola-local from-files Me=me.wav Them=them.wav --notes bullets.md`
+Every line should say `[ok]`. Two exceptions are fine for now:
 
-## Development & tests
+- `[FAIL] system-audio loopback (BlackHole)` — fix in Step 3
+- `[FAIL] Ollama reachable` — optional, see Step 4
+
+The first run downloads the speech-recognition model (about 150 MB, one time).
+When macOS asks for Microphone permission, click Allow.
+
+## Step 2 — Your first meeting (2 minutes, try it now)
+
+In Terminal:
+
+```bash
+granola-local start
+```
+
+1. Recording starts immediately. Talk out loud, pretend it is a meeting.
+2. While talking, type short notes and press Enter after each one, like:
+
+   ```
+   > dashboard is slow
+   > pricing question
+   ```
+
+3. Press Ctrl+D to end the meeting.
+4. Wait a few seconds. It prints where the meeting was saved, then run:
+
+   ```bash
+   granola-local show
+   ```
+
+You get structured notes: your bullets expanded with what was actually said,
+plus Decisions, Action items, and the full transcript with timestamps.
+
+That is the whole workflow. Everything below just makes it better.
+
+## Step 3 — Hear the other side of video calls (recommended)
+
+Right now only your microphone is captured. To also capture what OTHER people
+say in Zoom/Meet/Teams calls, install a free virtual audio device:
+
+```bash
+brew install blackhole-2ch
+```
+
+Then (one-time setup):
+
+1. Open the built-in macOS app "Audio MIDI Setup" (Cmd+Space, type it).
+2. Click "+" (bottom-left) -> "Create Multi-Output Device".
+3. In the new device, tick BOTH your normal output (speakers/headphones) AND
+   "BlackHole 2ch".
+4. During meetings, click the volume icon in the menu bar and select that
+   Multi-Output Device as your sound output. You still hear everything
+   normally; BlackHole gets a copy that Granola Local can record.
+
+Finally, tell Granola Local about it:
+
+```bash
+granola-local init-config
+open ~/.config/granola-local/config.json
+```
+
+Change the `sources` section to:
+
+```json
+"sources": {
+  "Me": null,
+  "Them": "BlackHole 2ch"
+}
+```
+
+From now on transcripts label who said what: "Me:" is you, "Them:" is
+everyone else on the call.
+
+## Step 4 — Better-written notes with a local AI (optional)
+
+Without this, notes are built by deterministic matching (works fine, reads a
+bit mechanical). With a local LLM, the notes read like a human wrote them.
+Still 100% on your machine:
+
+```bash
+brew install ollama
+ollama pull llama3.2:3b
+```
+
+That is it. If Ollama is running, Granola Local uses it automatically; if not,
+it falls back silently. Re-generate any old meeting's notes after installing:
+
+```bash
+granola-local enhance last
+```
+
+## Step 5 — Use the menu bar app instead of the terminal
+
+```bash
+granola-local run
+```
+
+- "GL" appears in your menu bar.
+- Click it -> "Start meeting". The title changes to "GL REC" and a notes file
+  opens; type your bullets there during the meeting.
+- Click -> "Stop meeting & enhance". Title shows "GL ..." while it works, then
+  your finished notes open automatically.
+
+## Everyday commands
+
+| Command | What it does |
+|---|---|
+| `granola-local start` | Record a meeting in the terminal (type notes, Ctrl+D to end) |
+| `granola-local run` | Menu bar app (start/stop meetings by clicking) |
+| `granola-local show` | Print the latest meeting's finished notes |
+| `granola-local list` | All meetings (`*` = has finished notes) |
+| `granola-local enhance last` | Re-generate notes for the latest meeting |
+| `granola-local doctor` | Check that everything is installed and working |
+
+Remember to `source .venv/bin/activate` (inside the granola-local folder) when
+you open a new terminal, or the `granola-local` command will not be found.
+
+## Where your data lives
+
+Everything is plain text on your disk, nowhere else:
+
+```
+~/GranolaLocal/meetings/2026-07-07-153000/
+  transcript.jsonl   # who said what, with timestamps
+  notes.md           # the bullets you typed
+  enhanced.md        # the finished notes
+```
+
+Audio is deleted the moment it is transcribed (there is a `keep_audio` config
+switch if you ever want the recordings).
+
+## Troubleshooting
+
+- **`command not found: granola-local`** — activate the environment:
+  `cd granola-local && source .venv/bin/activate`
+- **`pip install` errors about setup.py or editable mode** — your pip is too
+  old; run `python -m pip install --upgrade pip` inside the venv and retry.
+- **Nothing transcribed / empty meeting** — check macOS Settings -> Privacy &
+  Security -> Microphone: your terminal app must be allowed. `granola-local
+  doctor` shows which microphone it sees.
+- **Other side of the call missing from transcript** — your Mac's sound output
+  must be the Multi-Output Device from Step 3 during the call.
+- **Notes read robotic** — install Ollama (Step 4), then
+  `granola-local enhance last`.
+
+## For developers
 
 ```bash
 pip install -e ".[dev]"
-pytest -m "not integration"   # fast unit suite (chunker, session, enhancer, store)
+pytest -m "not integration"   # fast unit suite
 pytest                        # + real-audio two-speaker meeting through Whisper
 ```
 
-If Hugging Face isn't reachable, point tests at a local CTranslate2 model:
+If Hugging Face is unreachable, point tests at a local CTranslate2 model:
 `GRANOLA_TEST_MODEL=/path/to/faster-whisper-tiny pytest`.
 
-## Architecture
-
-See [PLAN.md](PLAN.md) for the Granola research and design decisions. Short
-version: `audio.py` (chunked capture per source) → `transcribe.py`
-(faster-whisper) → `session.py` (speaker-labeled timeline) + `notes.py` (your
-bullets) → `enhance.py` (LLM or fallback) → `store.py`, with `menubar.py`/
-`cli.py` as the shell.
-
-## Sibling project
-
-[Flow Local](https://github.com/avitalmintz/premier-league-referee-analysis/tree/claude/wispr-flow-local-app-guxxxm/wispr-flow-local)
-— Wispr Flow's push-to-talk dictation rebuilt local-first. Same philosophy:
-your voice is yours.
+Architecture and design decisions: see [PLAN.md](PLAN.md). Pipeline in one
+line: `audio.py` (chunked capture per source) -> `transcribe.py`
+(faster-whisper) -> `session.py` (speaker-labeled timeline) + `notes.py` (your
+bullets) -> `enhance.py` (local LLM or deterministic fallback) -> `store.py`.

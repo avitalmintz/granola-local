@@ -90,8 +90,8 @@ Design decisions:
 3. macOS: menu bar app, BlackHole setup guide.
 4. Tests on Linux: unit suite (chunker, session merge, notes, fallback enhancer,
    store) + integration: a **synthetic two-speaker meeting** (espeak-generated
-   WAVs fed through the real Whisper model as two sources) → speaker-labeled
-   transcript → bullets → enhanced notes; fake-Ollama HTTP server to test the LLM
+   WAVs fed through the real Whisper model as two sources) -> speaker-labeled
+   transcript -> bullets -> enhanced notes; fake-Ollama HTTP server to test the LLM
    path hermetically.
 
 ## 5. Later (v2+)
