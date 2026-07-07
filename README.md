@@ -1,4 +1,4 @@
-# Granola Local 🥣
+# Granola Local 
 
 **Local, privacy-first AI meeting notes for macOS.** A rebuild of
 [Granola](https://www.granola.ai/)'s core experience that runs **100% on your
